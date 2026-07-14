@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Figures of Speech: Secure Your House!</title>
+    <style>
+        :root {
+            --bg-color: #0f172a;
+            --card-bg: #1e293b;
+            --accent-g1: #ef4444;
+            --accent-g2: #3b82f6;
+            --text-color: #f8fafc;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        h1 {
+            margin-bottom: 5px;
+            color: #f59e0b;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.5);
+            text-align: center;
+        }
+
+        #setup-screen, #game-screen, #end-screen {
+            width: 100%;
+            max-width: 1200px;
+            background: var(--card-bg);
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+            box-sizing: border-box;
+        }
+
+        #game-screen, #end-screen { display: none; }
+
+        .btn {
+            background: #10b981;
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            font-size: 18px;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: 0.3s;
+            font-weight: bold;
+        }
+
+        .btn:hover { background: #34d399; transform: scale(1.05); }
+
+        #timer-bar {
+            font-size: 32px;
+            font-weight: bold;
+            background: #dc2626;
+            padding: 10px 30px;
+            border-radius: 5px;
+            margin-bottom: 20px;
+            text-align: center;
+            box-shadow: 0 0 15px rgba(220, 38, 38, 0.7);
+        }
+
+        .game-layout {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+        }
+
+        .group-container {
+            border: 3px solid #cbd5e1;
+            border-radius: 10px;
+            padding: 20px;
+            background: rgba(255,255,255,0.03);
+            display: flex;
+            flex-direction: column;
+            position: relative;
+        }
+
+        .group-container.g1 { border-color: var(--accent-g1); }
+        .group-container.g2 { border-color: var(--accent-g2); }
+
+        .group-header {
+            text-align: center;
+            font-size: 24px;
+            font-weight: bold;
+        }
+
+        .status-badge {
+            text-align: center;
+            font-weight: bold;
+            font-size: 14px;
+            margin-bottom: 10px;
+            color: #ef4444;
+        }
+        .status-badge.secured { color: #10b981; }
+
+        .house-stage {
+            height: 120px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 75px;
+            margin-bottom: 15px;
+            transition: all 0.3s ease;
+        }
+
+        .danger-shake {
+            animation: shake 0.4s infinite, flash 0.3s infinite;
+        }
+
+        @keyframes shake {
+            0% { transform: translate(2px, 1px) rotate(0deg); }
+            10% { transform: translate(-1px, -2px) rotate(-1deg); }
+            20% { transform: translate(-3px, 0px) rotate(1deg); }
+            30% { transform: translate(0px, 2px) rotate(0deg); }
+            50% { transform: translate(1px, -1px) rotate(1deg); }
+            100% { transform: translate(1px, 1px) rotate(0deg); }
+        }
+        @keyframes flash {
+            0%, 100% { filter: saturate(1); }
+            50% { filter: saturate(3) drop-shadow(0 0 10px red); }
+        }
+
+        .player-box {
+            background: rgba(0,0,0,0.4);
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: auto;
+        }
+
+        .word-flash {
+            background: #f59e0b;
+            color: #0f172a;
+            padding: 12px;
+            font-size: 20px;
+            font-weight: bold;
+            text-align: center;
+            border-radius: 5px;
+            letter-spacing: 1px;
+            margin: 10px 0;
+            min-height: 28px;
+        }
+
+        .input-area {
+            display: flex;
+            gap: 10px;
+        }
+
+        .input-area input {
+            flex: 1;
+            padding: 10px;
+            font-size: 16px;
+            border-radius: 5px;
+            border: 1px solid #475569;
+            background: #0f172a;
+            color: white;
+        }
+
+        .submit-btn {
+            background: #475569;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+        .submit-btn:hover { background: #64748b; }
+
+        .progress-tracking {
+            font-size: 14px;
+            color: #94a3b8;
+            margin-top: 8px;
+            text-align: center;
+        }
+
+        .result-box {
+            text-align: center;
+            font-size: 28px;
+            line-height: 1.5;
+        }
+        .house-final { font-size: 120px; margin: 30px; }
+    </style>
+</head>
+<body>
+
+    <h1>💥 Secure the House: Figures of Speech Game 💥</h1>
+    <p style="margin-bottom: 25px; color: #94a3b8; text-align: center;">Complete all 5 sentences to secure your house before the 3-minute timer runs out!</p>
+
+    <!-- SETUP SCREEN -->
+    <div id="setup-screen">
+        <h3>🏠 Mission Directives:</h3>
+        <ul>
+            <li>Two teams (Red vs. Blue) with 5 players per team acting <strong>simultaneously</strong>.</li>
+            <li>Each round displays a scrambled sentence featuring a core Figure of Speech (Metaphor, Simile, Personification, Hyperbole, Irony).</li>
+            <li>As soon as a player unscrambles their assigned sentence, their group instantly unlocks the next sentence for the next player.</li>
+            <li><strong>The Core Objective:</strong> Your group must successfully solve all 5 sentences to completely <strong>SECURE</strong> your designated house.</li>
+            <li><strong>The Penalty:</strong> If the 3-minute clock hits zero and your house isn't secured... <strong>IT WILL EXPLODE!</strong></li>
+        </ul>
+        <div style="text-align: center; margin-top: 25px;">
+            <button class="btn" onclick="startGame()">Begin Deployment</button>
+        </div>
+    </div>
+
+    <!-- GAME SCREEN -->
+    <div id="game-screen">
+        <div id="timer-bar">03:00</div>
+
+        <div class="game-layout">
+            <!-- GROUP 1 -->
+            <div class="group-container g1" id="container-g1">
+                <div class="group-header" style="color: var(--accent-g1)">🏡 Red Team House</div>
+                <div id="status-badge-g1" class="status-badge">⚠️ UNSECURED (Vulnerable)</div>
+                <div class="house-stage" id="house-g1">🏡</div>
+                
+                <div class="player-box">
+                    <div id="player-title-g1" style="font-weight: bold; color: #f59e0b;">Player 1's Turn</div>
+                    <div id="type-g1" style="font-style: italic; font-size: 14px; margin-top:5px; color: #cbd5e1;"></div>
+                    <div class="word-flash" id="flash-g1">LOADING...</div>
+                    <div class="input-area">
+                        <input type="text" id="input-g1" placeholder="Type unscrambled sentence here..." autocomplete="off">
+                        <button class="submit-btn" onclick="checkAnswer('g1')">Submit</button>
+                    </div>
+                    <div class="progress-tracking" id="progress-g1">Sentences completed: 0/5</div>
+                </div>
+            </div>
+
+            <!-- GROUP 2 -->
+            <div class="group-container g2" id="container-g2">
+                <div class="group-header" style="color: var(--accent-g2)">🏣 Blue Team House</div>
+                <div id="status-badge-g2" class="status-badge">⚠️ UNSECURED (Vulnerable)</div>
+                <div class="house-stage" id="house-g2">🏣</div>
+                
+                <div class="player-box">
+                    <div id="player-title-g2" style="font-weight: bold; color: #f59e0b;">Player 1's Turn</div>
+                    <div id="type-g2" style="font-style: italic; font-size: 14px; margin-top:5px; color: #cbd5e1;"></div>
+                    <div class="word-flash" id="flash-g2">LOADING...</div>
+                    <div class="input-area">
+                        <input type="text" id="input-g2" placeholder="Type unscrambled sentence here..." autocomplete="off">
+                        <button class="submit-btn" onclick="checkAnswer('g2')">Submit</button>
+                    </div>
+                    <div class="progress-tracking" id="progress-g2">Sentences completed: 0/5</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- END SCREEN -->
+    <div id="end-screen">
+        <div class="result-box" id="result-text"></div>
+        <div style="display: flex; justify-content: space-around; width: 100%;">
+            <div id="final-house-g1" class="house-final">🏡</div>
+            <div id="final-house-g2" class="house-final">🏣</div>
+        </div>
+        <div style="text-align: center; margin-top: 30px;">
+            <button class="btn" onclick="location.reload()">Restart Operation</button>
+        </div>
+    </div>
+
+    <script>
+        // Game Sentences Data
+        const itemPool = [
+            { type: "Metaphor", clean: "time is a thief", scrambled: "is thief time a" },
+            { type: "Simile", clean: "as brave as a lion", scrambled: "brave a as lion as" },
+            { type: "Personification", clean: "the wind howled in the night", scrambled: "night howled the wind the in" },
+            { type: "Hyperbole", clean: "i am so hungry i could eat a horse", scrambled: "eat horse i could hungry am so a i" },
+            { type: "Irony", clean: "the fire station burned down", scrambled: "burned down station fire the" }
+        ];
+
+        let gameTimer;
+        let timeLeft = 180; // 3 Minutes
+        let gameActive = false;
+
+        let state = {
+            g1: { round: 0, completed: false },
+            g2: { round: 0, completed: false }
+        };
+
+        let groupPools = {
+            g1: JSON.parse(JSON.stringify(itemPool)),
+            g2: JSON.parse(JSON.stringify(itemPool))
+        };
+
+        function startGame() {
+            document.getElementById('setup-screen').style.display = 'none';
+            document.getElementById('game-screen').style.display = 'block';
+            gameActive = true;
+            
+            setupInputListener('g1');
+            setupInputListener('g2');
+
+            renderRound('g1');
+            renderRound('g2');
+
+            gameTimer = setInterval(() => {
+                timeLeft--;
+                let mins = Math.floor(timeLeft / 60);
+                let secs = timeLeft % 60;
+                document.getElementById('timer-bar').innerText = 
+                    `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
+
+                // Danger countdown warnings (Last 15 seconds)
+                if (timeLeft <= 15 && timeLeft > 0) {
+                    if(!state.g1.completed) document.getElementById('house-g1').classList.add('danger-shake');
+                    if(!state.g2.completed) document.getElementById('house-g2').classList.add('danger-shake');
+                }
+
+                if (timeLeft <= 0) {
+                    clearInterval(gameTimer);
+                    endGame(true); 
+                }
+            }, 1000);
+        }
+
+        function setupInputListener(groupId) {
+            document.getElementById(`input-${groupId}`).addEventListener("keyup", function(event) {
+                if (event.key === "Enter") {
+                    checkAnswer(groupId);
+                }
+            });
+        }
+
+        function renderRound(group) {
+            let currentRound = state[group].round;
+            
+            if (currentRound >= 5) {
+                state[group].completed = true;
+                
+                // Visual feedback that the house is now SECURE
+                let badge = document.getElementById(`status-badge-${group}`);
+                badge.innerText = "🛡️ SECURED & SAFE";
+                badge.classList.add('secured');
+                document.getElementById(`house-${group}`).classList.remove('danger-shake');
+                document.getElementById(`house-${group}`).style.transform = "scale(1.1)";
+
+                document.getElementById(`player-title-${group}`).innerText = "🏆 HOUSE SECURED!";
+                document.getElementById(`flash-${group}`).innerText = "SAFE!";
+                document.getElementById(`flash-${group}`).style.background = "#10b981";
+                document.getElementById(`type-${group}`).innerText = "";
+                document.getElementById(`input-${group}`).disabled = true;
+                
+                if (state.g1.completed && state.g2.completed) {
+                    clearInterval(gameTimer);
+                    endGame(false);
+                }
+                return;
+            }
+
+            document.getElementById(`player-title-${group}`).innerText = `Player ${currentRound + 1}'s Turn`;
+            document.getElementById(`type-${group}`).innerText = `Category: ${groupPools[group][currentRound].type}`;
+            document.getElementById(`flash-${group}`).innerText = groupPools[group][currentRound].scrambled.toUpperCase();
+            document.getElementById(`input-${group}`).value = "";
+            document.getElementById(`progress-${group}`).innerText = `House Security: ${currentRound}/5 Sentences Transcribed`;
+        }
+
+        function checkAnswer(group) {
+            if (!gameActive || state[group].completed) return;
+
+            let currentRound = state[group].round;
+            let userAnswer = document.getElementById(`input-${group}`).value.trim().toLowerCase().replace(/\s+/g, ' ');
+            let correctAnswer = groupPools[group][currentRound].clean.toLowerCase();
+
+            // Clear stray ending punctuations if entered
+            userAnswer = userAnswer.replace(/[.,\/#!$%\^&\*;:{}=\-_`~()]/g,"");
+
+            if (userAnswer === correctAnswer) {
+                state[group].round++;
+                renderRound(group);
+            } else {
+                alert("❌ Word arrangement incorrect! Keep arranging!");
+            }
+        }
+
+        function endGame(timedOut) {
+            gameActive = false;
+            document.getElementById('game-screen').style.display = 'none';
+            document.getElementById('end-screen').style.display = 'flex';
+            
+            let resultText = document.getElementById('result-text');
+            let h1 = document.getElementById('final-house-g1');
+            let h2 = document.getElementById('final-house-g2');
+
+            h1.innerText = "🏡";
+            h2.innerText = "🏣";
+
+            if (timedOut) {
+                let report = "⏱️ TIME IS UP!<br><br>";
+                
+                if (!state.g1.completed && !state.g2.completed) {
+                    report += "💥 Neither group secured their system in time. BOTH HOUSES EXPLODED! 💥";
+                    h1.innerText = "💥";
+                    h2.innerText = "💥";
+                } else if (!state.g1.completed) {
+                    report += "💥 Red Team failed to secure their perimeter! RED HOUSE EXPLODED!<br>🏆 Blue Team successfully secured theirs and survived!";
+                    h1.innerText = "💥";
+                    h2.innerText = "🛡️🏣";
+                } else if (!state.g2.completed) {
+                    report += "💥 Blue Team failed to secure their perimeter! BLUE HOUSE EXPLODED!<br>🏆 Red Team successfully secured theirs and survived!";
+                    h2.innerText = "💥";
+                    h1.innerText = "🛡️🏡";
+                }
+                resultText.innerHTML = report;
+            } else {
+                if (state.g1.completed && state.g2.completed) {
+                    resultText.innerHTML = "🏆 Incredible! Both teams managed to completely secure their designated structures before zero hour! It's a draw! 🤝";
+                    h1.innerText = "🛡️🏡";
+                    h2.innerText = "🛡️🏣";
+                }
+            }
+        }
+    </script>
+</body>
+</html>

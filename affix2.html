@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Affix Bingo Challenge</title>
+    <style>
+        :root {
+            --primary: #6366f1;
+            --secondary: #f43f5e;
+            --success: #10b981;
+            --bg: #0f172a;
+            --card-bg: #1e293b;
+        }
+
+        body {
+            font-family: 'Segoe UI', sans-serif;
+            background-color: var(--bg);
+            color: white;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 20px;
+        }
+
+        h1 { color: #818cf8; text-shadow: 2px 2px 10px rgba(99, 102, 241, 0.5); }
+        
+        .bingo-board {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 20px;
+            max-width: 1000px;
+            width: 100%;
+            margin-top: 20px;
+        }
+
+        .card {
+            background: var(--card-bg);
+            border: 2px solid #334155;
+            border-radius: 20px;
+            padding: 25px;
+            text-align: center;
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.3);
+        }
+
+        .card.completed {
+            border-color: var(--success);
+            background: linear-gradient(145deg, #064e3b, #1e293b);
+            transform: translateY(-5px);
+        }
+
+        .jumbled {
+            font-size: 1.8rem;
+            letter-spacing: 4px;
+            font-weight: 900;
+            color: #fbbf24;
+            background: #334155;
+            padding: 15px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+            text-transform: uppercase;
+        }
+
+        input[type="text"] {
+            width: 90%;
+            padding: 12px;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            margin-bottom: 15px;
+            background: #f1f5f9;
+            color: #1e293b;
+            font-weight: bold;
+        }
+
+        .affix-group {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            margin-bottom: 15px;
+        }
+
+        .affix-input { width: 80px !important; margin-bottom: 0 !important; }
+
+        select {
+            padding: 10px;
+            border-radius: 8px;
+            border: none;
+            background: #6366f1;
+            color: white;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        button {
+            background: var(--secondary);
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 50px;
+            cursor: pointer;
+            font-weight: bold;
+            text-transform: uppercase;
+            transition: transform 0.2s;
+        }
+
+        button:hover { transform: scale(1.05); background: #fb7185; }
+
+        .prize-text {
+            display: none;
+            margin-top: 15px;
+            font-size: 1.4rem;
+            color: #fbbf24;
+            font-weight: bold;
+            animation: bounce 0.6s infinite alternate;
+        }
+
+        @keyframes bounce { from { transform: scale(1); } to { transform: scale(1.1); } }
+    </style>
+</head>
+<body>
+
+    <h1>🎯 AFFIX BINGO CHALLENGE</h1>
+    <p>Unscramble the word, find the affix, and claim your mystery prize!</p>
+
+    <div class="bingo-board" id="board"></div>
+
+    <script>
+        const gameData = [
+            { jumbled: "ESLSEFIL", correct: "LIFELESS", affix: "LESS", type: "suffix", prize: "🚀 Galactic Jetpack!" },
+            { jumbled: "HSIFLES", correct: "SELFISH", affix: "ISH", type: "suffix", prize: "🍦 Infinite Ice Cream!" },
+            { jumbled: "DEKROW", correct: "WORKED", affix: "ED", type: "suffix", prize: "💎 Diamond Shield!" },
+            { jumbled: "YLNDIK", correct: "KINDLY", affix: "LY", type: "suffix", prize: "🦄 Magic Wand!" },
+            { jumbled: "XOBNU", correct: "UNBOX", affix: "UN", type: "prefix", prize: "🐉 Dragon Egg!" }
+        ];
+
+        const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+
+        function playSound(freq, type, duration) {
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = type;
+            osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+            gain.gain.setValueAtTime(0.1, audioCtx.currentTime);
+            gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + duration);
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start();
+            osc.stop(audioCtx.currentTime + duration);
+        }
+
+        function triggerWinSound() {
+            playSound(523.25, 'sine', 0.2); // C5
+            setTimeout(() => playSound(659.25, 'sine', 0.2), 100); // E5
+            setTimeout(() => playSound(783.99, 'sine', 0.4), 200); // G5
+        }
+
+        const board = document.getElementById('board');
+
+        gameData.forEach((item, index) => {
+            const card = document.createElement('div');
+            card.className = 'card';
+            card.id = `card-${index}`;
+            card.innerHTML = `
+                <div class="jumbled">${item.jumbled}</div>
+                <input type="text" id="word-${index}" placeholder="Type the full word...">
+                <div class="affix-group">
+                    <input type="text" class="affix-input" id="affix-${index}" placeholder="Affix?">
+                    <select id="type-${index}">
+                        <option value="">Choose...</option>
+                        <option value="prefix">Prefix</option>
+                        <option value="suffix">Suffix</option>
+                    </select>
+                </div>
+                <button onclick="checkAnswer(${index})">Unlock Prize!</button>
+                <div id="prize-${index}" class="prize-text"></div>
+            `;
+            board.appendChild(card);
+        });
+
+        function checkAnswer(index) {
+            const userWord = document.getElementById(`word-${index}`).value.toUpperCase().trim();
+            const userAffix = document.getElementById(`affix-${index}`).value.toUpperCase().trim();
+            const userType = document.getElementById(`type-${index}`).value;
+            const card = document.getElementById(`card-${index}`);
+
+            if (userWord === gameData[index].correct && 
+                userAffix === gameData[index].affix && 
+                userType === gameData[index].type) {
+                
+                triggerWinSound();
+                card.classList.add('completed');
+                card.innerHTML = `
+                    <h2 style="color: #10b981;">✨ UNLOCKED ✨</h2>
+                    <p>Word: <b>${gameData[index].correct}</b></p>
+                    <p>${gameData[index].type.toUpperCase()}: <b>${gameData[index].affix}</b></p>
+                    <hr style="border: 1px solid #334155; margin: 15px 0;">
+                    <div class="prize-text" style="display:block">
+                        <small>MYSTERY PRIZE:</small><br>
+                        ${gameData[index].prize}
+                    </div>
+                `;
+            } else {
+                playSound(150, 'sawtooth', 0.3); // "Buzz" sound
+                alert("Incorrect! Check your spelling or affix type and try again! 🔍");
+            }
+        }
+    </script>
+</body>
+</html>

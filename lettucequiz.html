@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Makato's Lettuce Patch Quiz</title>
+    <style>
+        :root {
+            --patch-bg: #795548; /* Soil brown background */
+            --lettuce-green: #2ecc71;
+            --lettuce-dark: #27ae60;
+            --lettuce-light: #e8f8f5;
+            --wilted-red: #e74c3c;
+            --text-color: #2c3e50;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f4f9f4;
+            color: var(--text-color);
+            margin: 0;
+            padding: 20px;
+        }
+
+        .quiz-container {
+            max-width: 850px;
+            margin: 0 auto;
+            background: #ffffff;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.05);
+            border: 4px solid var(--lettuce-dark);
+        }
+
+        h1 {
+            text-align: center;
+            color: var(--lettuce-dark);
+            font-size: 2.2em;
+            margin-bottom: 5px;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #7f8c8d;
+            margin-bottom: 30px;
+            font-style: italic;
+        }
+
+        .question-card {
+            background: #fafdfa;
+            border: 2px dashed #bdc3c7;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 35px;
+        }
+
+        .question-text {
+            font-size: 1.2em;
+            font-weight: bold;
+            color: #2c3e50;
+            margin-bottom: 20px;
+            border-left: 5px solid var(--lettuce-dark);
+            padding-left: 10px;
+        }
+
+        /* Lettuce Grid Layout */
+        .lettuce-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 20px;
+        }
+
+        @media (max-width: 600px) {
+            .lettuce-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* The Lettuce Option Wrapper */
+        .lettuce-option {
+            position: relative;
+            cursor: pointer;
+            background: #ffffff;
+            border: 3px solid var(--lettuce-green);
+            /* Organic, uneven organic lettuce leaf shape */
+            border-radius: 50% 60% 45% 55% / 40% 60% 40% 60%;
+            padding: 25px 30px;
+            text-align: center;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 70px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+            transition: all 0.3s ease;
+            user-select: none;
+        }
+
+        /* Hide the default HTML radio input completely */
+        .lettuce-option input[type="radio"] {
+            position: absolute;
+            opacity: 0;
+            cursor: pointer;
+        }
+
+        /* Hover animation - floating effect */
+        .lettuce-option:hover {
+            transform: scale(1.03) rotate(1deg);
+            background-color: var(--lettuce-light);
+            box-shadow: 0 6px 12px rgba(46, 204, 113, 0.2);
+        }
+
+        /* Dynamic Feedback Classes injected by JavaScript */
+        .lettuce-option.correct-choice {
+            background-color: #d4efdf !important;
+            border-color: var(--lettuce-dark) !important;
+            color: #145a32 !important;
+            box-shadow: 0 0 15px rgba(46, 204, 113, 0.6);
+            transform: scale(1.02);
+        }
+
+        .lettuce-option.wrong-choice {
+            background-color: #fadbd8 !important;
+            border-color: var(--wilted-red) !important;
+            color: #78281f !important;
+            box-shadow: 0 0 10px rgba(231, 76, 60, 0.4);
+        }
+
+        .btn-submit {
+            display: block;
+            width: 100%;
+            max-width: 300px;
+            margin: 30px auto 10px auto;
+            padding: 15px;
+            background: var(--lettuce-dark);
+            color: #fff;
+            border: none;
+            border-radius: 30px;
+            font-size: 1.2em;
+            font-weight: bold;
+            cursor: pointer;
+            box-shadow: 0 5px 10px rgba(0,0,0,0.1);
+            transition: background 0.2s ease, transform 0.1s ease;
+        }
+
+        .btn-submit:hover {
+            background: #1e8449;
+            transform: translateY(-2px);
+        }
+
+        #result-summary {
+            display: none;
+            text-align: center;
+            padding: 20px;
+            background: #e8f8f5;
+            border: 3px solid var(--lettuce-dark);
+            border-radius: 10px;
+            margin-top: 25px;
+            font-size: 1.5em;
+            color: #117a65;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+
+<div class="quiz-container">
+    <h1>🥬 Makato's Lettuce Patch Quiz</h1>
+    <p class="subtitle">Click on the correct lettuce leaf to harvest your answers!</p>
+    
+    <form id="quiz-form">
+        <div class="question-card" data-correct="1">
+            <div class="question-text">1. Who is the main protagonist of the story?</div>
+            <div class="lettuce-grid">
+                <label class="lettuce-option"><input type="radio" name="q1" value="0">The King of Sukhothai</label>
+                <label class="lettuce-option"><input type="radio" name="q1" value="1">Makato</label>
+                <label class="lettuce-option"><input type="radio" name="q1" value="2">The old woman in the market</label>
+                <label class="lettuce-option"><input type="radio" name="q1" value="3">Pra Ruang</label>
+            </div>
+        </div>
+
+        <div class="question-card" data-correct="2">
+            <div class="question-text">2. From which point of view is 'Makato and the Cowrie Shell' narrated?</div>
+            <div class="lettuce-grid">
+                <label class="lettuce-option"><input type="radio" name="q2" value="0">First Person</label>
+                <label class="lettuce-option"><input type="radio" name="q2" value="1">Second Person</label>
+                <label class="lettuce-option"><input type="radio" name="q2" value="2">Third Person</label>
+                <label class="lettuce-option"><input type="radio" name="q2" value="3">Alternating First and Third</label>
+            </div>
+        </div>
+
+        <div class="question-card" data-correct="2">
+            <div class="question-text">3. Which of the following best describes the overall tone of the story?</div>
+            <div class="lettuce-grid">
+                <label class="lettuce-option"><input type="radio" name="q3" value="0">Sarcastic and cynical</label>
+                <label class="lettuce-option"><input type="radio" name="q3" value="1">Sorrowful and tragic</label>
+                <label class="lettuce-option"><input type="radio" name="q3" value="2">Inspirational and moralistic</label>
+                <label class="lettuce-option"><input type="radio" name="q3" value="3">Suspenseful and terrifying</label>
+            </div>
+        </div>
+
+        <div class="question-card" data-correct="0">
+            <div class="question-text">4. What mood does the beginning of the story evoke when describing Makato's life as an orphan?</div>
+            <div class="lettuce-grid">
+                <label class="lettuce-option"><input type="radio" name="q4" value="0">Sympathetic yet hopeful</label>
+                <label class="lettuce-option"><input type="radio" name="q4" value="1">Frustrated and angry</label>
+                <label class="lettuce-option"><input type="radio" name="q4" value="2">Festive and joyful</label>
+                <label class="lettuce-option"><input type="radio" name="q4" value="3">Anxious and chaotic</label>
+            </div>
+        </div>
+
+        <div class="question-card" data-correct="1">
+            <div class="question-text">5. The story uses words like 'industry,' 'good-tempered,' and 'clever.' What does this diction reveal about Makato's character?</div>
+            <div class="lettuce-grid">
+                <label class="lettuce-option"><input type="radio" name="q5" value="0">He is manipulative and deceitful.</label>
+                <label class="lettuce-option"><input type="radio" name="q5" value="1">He possesses admirable qualities.</label>
+                <label class="lettuce-option"><input type="radio" name="q5" value="2">He is lazy but extremely lucky.</label>
+                <label class="lettuce-option"><input type="radio" name="q5" value="3">He is fearful of authority.</label>
+            </div>
+        </div>
+
+        <div class="question-card" data-correct="1">
+            <div class="question-text">6. What is the significance of the cowrie shell given to Makato by the King?</div>
+            <div class="lettuce-grid">
+                <label class="lettuce-option"><input type="radio" name="q6" value="0">It was used as a lethal weapon.</label>
+                <label class="lettuce-option"><input type="radio" name="q6" value="1">It was a small currency used wisely.</label>
+                <label class="lettuce-option"><input type="radio" name="q6" value="2">It was a magical artifact.</label>
+                <label class="lettuce-option"><input type="radio" name="q6" value="3">It was completely worthless.</label>
+            </div>
+        </div>
+
+        <div class="question-card" data-correct="1">
+            <div class="question-text">7. Which plant seeds did Makato buy with his single cowrie shell?</div>
+            <div class="lettuce-grid">
+                <label class="lettuce-option"><input type="radio" name="q7" value="0">Rice seeds</label>
+                <label class="lettuce-option"><input type="radio" name="q7" value="1">Lettuce seeds</label>
+                <label class="lettuce-option"><input type="radio" name="q7" value="2">Tomato seeds</label>
+                <label class="lettuce-option"><input type="radio" name="q7" value="3">Wheat seeds</label>
+            </div>
+        </div>
+
+        <div class="question-card" data-correct="1">
+            <div class="question-text">8. If a sentence reads, 'You walked down the dusty road, wondering what your future held,' what point of view is it?</div>
+            <div class="lettuce-grid">
+                <label class="lettuce-option"><input type="radio" name="q8" value="0">First Person</label>
+                <label class="lettuce-option"><input type="radio" name="q8" value="1">Second Person</label>
+                <label class="lettuce-option"><input type="radio" name="q8" value="2">Third Person Limited</label>
+                <label class="lettuce-option"><input type="radio" name="q8" value="3">Third Person Omniscient</label>
+            </div>
+        </div>
+
+        <div class="question-card" data-correct="1">
+            <div class="question-text">9. How did the King reward Makato for his cleverness and impressive lettuce crop?</div>
+            <div class="lettuce-grid">
+                <label class="lettuce-option"><input type="radio" name="q9" value="0">He banished him completely.</label>
+                <label class="lettuce-option"><input type="radio" name="q9" value="1">He gave him a position in the palace.</label>
+                <label class="lettuce-option"><input type="radio" name="q9" value="2">He gave him gold but sent him away.</label>
+                <label class="lettuce-option"><input type="radio" name="q9" value="3">He ignored him entirely.</label>
+            </div>
+        </div>
+
+        <div class="question-card" data-correct="2">
+            <div class="question-text">10. Which word from the story's diction best emphasizes Makato's longing to see Sukhothai?</div>
+            <div class="lettuce-grid">
+                <label class="lettuce-option"><input type="radio" name="q10" value="0">Dreaded</label>
+                <label class="lettuce-option"><input type="radio" name="q10" value="1">Anxious</label>
+                <label class="lettuce-option"><input type="radio" name="q10" value="2">Yearned</label>
+                <label class="lettuce-option"><input type="radio" name="q10" value="3">Indifferent</label>
+            </div>
+        </div>
+
+        <button type="button" class="btn-submit" onclick="gradeLettuceQuiz()">Submit Answers</button>
+    </form>
+
+    <div id="result-summary"></div>
+</div>
+
+<script>
+    function gradeLettuceQuiz() {
+        const cards = document.querySelectorAll('.question-card');
+        let score = 0;
+
+        cards.forEach((card) => {
+            const correctIdx = parseInt(card.getAttribute('data-correct'));
+            const selectedInput = card.querySelector('input[type="radio"]:checked');
+            const options = card.querySelectorAll('.lettuce-option');
+
+            // Reset any previous grading colors
+            options.forEach(opt => {
+                opt.classList.remove('correct-choice', 'wrong-choice');
+            });
+
+            // Color the correct lettuce leaf green automatically
+            options[correctIdx].classList.add('correct-choice');
+
+            if (selectedInput) {
+                const userIdx = parseInt(selectedInput.value);
+                if (userIdx === correctIdx) {
+                    score++;
+                } else {
+                    // Color the wrong leaf selected by the student in red
+                    options[userIdx].classList.add('wrong-choice');
+                }
+            }
+        });
+
+        // Show score banner at the top
+        const summary = document.getElementById('result-summary');
+        summary.innerHTML = "🥬 Harvest Complete! <br> Your Score: " + score + " / " + cards.length;
+        summary.style.display = 'block';
+
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+</script>
+
+</body>
+</html>

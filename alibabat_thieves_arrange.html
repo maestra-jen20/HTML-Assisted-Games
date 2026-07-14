@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ali Baba: Number Ordering Adventure</title>
+    <style>
+        :root {
+            --primary: #8e44ad;
+            --secondary: #f39c12;
+            --bg: #fcf3cf;
+            --card-bg: #fffbf0;
+            --text: #2c3e50;
+            --success: #27ae60;
+            --error: #c0392b;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg);
+            color: var(--text);
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .container {
+            max-width: 850px;
+            width: 100%;
+            background: var(--card-bg);
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 10px 25px rgba(212, 172, 13, 0.3);
+            border: 3px solid var(--secondary);
+        }
+
+        h1 {
+            text-align: center;
+            color: var(--primary);
+            font-size: 2.2rem;
+            margin-top: 0;
+        }
+
+        .instructions {
+            text-align: center;
+            font-style: italic;
+            margin-bottom: 25px;
+            color: #7f8c8d;
+        }
+
+        .game-layout {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 25px;
+        }
+
+        @media (min-width: 768px) {
+            .game-layout {
+                grid-template-columns: 1.3fr 0.7fr;
+            }
+        }
+
+        .event-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .event-card {
+            background: white;
+            border: 2px solid #e5e7eb;
+            padding: 15px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+            transition: all 0.3s ease;
+        }
+
+        .select-box {
+            font-size: 1.1rem;
+            font-weight: bold;
+            padding: 8px;
+            border: 2px solid var(--secondary);
+            border-radius: 6px;
+            background-color: #fff;
+            color: var(--text);
+            cursor: pointer;
+            width: 60px;
+            text-align: center;
+        }
+
+        .event-text {
+            font-size: 1rem;
+            line-height: 1.4;
+        }
+
+        .btn-check {
+            display: block;
+            width: 100%;
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 15px;
+            font-size: 1.2rem;
+            font-weight: bold;
+            border-radius: 8px;
+            cursor: pointer;
+            margin-top: 20px;
+            transition: background 0.2s;
+        }
+
+        .btn-check:hover {
+            background: #732d91;
+        }
+
+        /* Reward Stall Styling */
+        .reward-stall {
+            background: #f9ebea;
+            border: 3px dashed var(--error);
+            border-radius: 12px;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            height: fit-content;
+        }
+
+        .reward-stall.unlocked {
+            background: #e8f8f5;
+            border-color: var(--success);
+        }
+
+        .stall-title {
+            font-weight: bold;
+            font-size: 1.3rem;
+            margin-bottom: 15px;
+            color: #78281f;
+            text-align: center;
+        }
+
+        .reward-stall.unlocked .stall-title {
+            color: #117a65;
+        }
+
+        .treasures {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+            width: 100%;
+        }
+
+        .treasure-item {
+            background: #bdc3c7;
+            padding: 15px;
+            text-align: center;
+            border-radius: 8px;
+            font-size: 2.2rem;
+            opacity: 0.3;
+            cursor: not-allowed;
+            transition: all 0.2s;
+        }
+
+        .reward-stall.unlocked .treasure-item {
+            background: gold;
+            opacity: 1;
+            cursor: pointer;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.15);
+        }
+
+        .reward-stall.unlocked .treasure-item:hover {
+            transform: scale(1.1);
+        }
+
+        .claimed-banner {
+            display: none;
+            text-align: center;
+            color: var(--success);
+            font-weight: bold;
+            margin-top: 20px;
+            font-size: 1.1rem;
+            background: white;
+            padding: 10px;
+            border-radius: 6px;
+            border: 1px solid var(--success);
+            width: 90%;
+        }
+
+        /* Feedback Styles */
+        .correct-card {
+            border-color: var(--success) !important;
+            background-color: #e8f8f5 !important;
+        }
+        
+        .wrong-card {
+            border-color: var(--error) !important;
+            background-color: #f9ebea !important;
+            animation: shake 0.4s ease;
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-6px); }
+            75% { transform: translateX(6px); }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>Ali Baba & the Forty Thieves</h1>
+    <p class="instructions">Read the story snippets below and use the dropdown numbers to put them in the correct order (1 to 7).</p>
+    
+    <div class="game-layout">
+        <div>
+            <div class="event-list" id="story-list">
+                </div>
+            <button class="btn-check" onclick="checkOrder()">Open Sesame! (Verify Order)</button>
+        </div>
+
+        <div class="reward-stall" id="reward-stall">
+            <div class="stall-title" id="stall-status">🔒 Sesame Cave Closed<br><small style="font-size:0.8rem; font-weight:normal;">Get all answers right to unlock!</small></div>
+            <div class="treasures">
+                <div class="treasure-item" onclick="claimReward('Ruby Ring 💍')" title="Ruby Ring">💍</div>
+                <div class="treasure-item" onclick="claimReward('Gold Coin Bag 💰')" title="Bag of Gold">💰</div>
+                <div class="treasure-item" onclick="claimReward('Golden Crown 👑')" title="Thieves' Crown">👑</div>
+                <div class="treasure-item" onclick="claimReward('Magic Scimitar ⚔️')" title="Enchanted Sword">⚔️</div>
+            </div>
+            <div class="claimed-banner" id="claimed-msg"></div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Web Audio API Synthesis for Sound Effects
+    const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+
+    function playSound(type) {
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+
+        if (type === 'success') {
+            osc.type = 'triangle';
+            osc.frequency.setValueAtTime(523.25, audioCtx.currentTime); 
+            osc.frequency.setValueAtTime(659.25, audioCtx.currentTime + 0.1); 
+            osc.frequency.setValueAtTime(783.99, audioCtx.currentTime + 0.2); 
+            osc.frequency.setValueAtTime(1046.50, audioCtx.currentTime + 0.3); 
+            gain.gain.setValueAtTime(0.3, audioCtx.currentTime);
+            gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.5);
+            osc.start();
+            osc.stop(audioCtx.currentTime + 0.5);
+        } else if (type === 'error') {
+            osc.type = 'sawtooth';
+            osc.frequency.setValueAtTime(130, audioCtx.currentTime);
+            osc.frequency.linearRampToValueAtTime(50, audioCtx.currentTime + 0.3);
+            gain.gain.setValueAtTime(0.3, audioCtx.currentTime);
+            gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.3);
+            osc.start();
+            osc.stop(audioCtx.currentTime + 0.3);
+        } else if (type === 'fanfare') {
+            const notes = [523.25, 659.25, 783.99, 1046.50];
+            notes.forEach((freq, idx) => {
+                const nOsc = audioCtx.createOscillator();
+                const nGain = audioCtx.createGain();
+                nOsc.type = 'sine';
+                nOsc.frequency.setValueAtTime(freq, audioCtx.currentTime + (idx * 0.06));
+                nGain.gain.setValueAtTime(0.2, audioCtx.currentTime + (idx * 0.06));
+                nGain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + (idx * 0.06) + 0.4);
+                nOsc.connect(nGain);
+                nGain.connect(audioCtx.destination);
+                nOsc.start(audioCtx.currentTime + (idx * 0.06));
+                nOsc.stop(audioCtx.currentTime + (idx * 0.06) + 0.4);
+            });
+        }
+    }
+
+    // Master Story Data (id represents the actual chronological order)
+    const storyEvents = [
+        { id: 1, text: "Ali Baba accidentally discovers the hidden thieves' cave and learns the secret phrase 'Open Sesame'." },
+        { id: 2, text: "Ali Baba takes some gold home and his rich brother, Cassim, forces him to reveal the secret." },
+        { id: 3, text: "Cassim enters the cave but forgets the magical phrase to leave, leading to his capture by the thieves." },
+        { id: 4, text: "The captain of the thieves marks Ali Baba’s house with chalk, but the clever slave girl Morgiana confuses them by marking neighboring houses." },
+        { id: 5, text: "The thieves sneak into Ali Baba's yard disguised inside large oil jars." },
+        { id: 6, text: "Morgiana discovers the plot and saves the household by pouring boiling oil into the jars." },
+        { id: 7, text: "Ali Baba rewards Morgiana with her freedom, and his family safely guards the secret of the cave treasures." }
+    ];
+
+    // Scramble the events so they don't appear in order on load
+    let scrambledList = [...storyEvents];
+    while (JSON.stringify(scrambledList.map(e => e.id)) === JSON.stringify([1,2,3,4,5,6,7])) {
+        scrambledList.sort(() => Math.random() - 0.5);
+    }
+
+    // Build the UI elements
+    const listContainer = document.getElementById('story-list');
+    scrambledList.forEach((item, index) => {
+        const card = document.createElement('div');
+        card.className = 'event-card';
+        card.id = `card-${index}`;
+        card.dataset.correctId = item.id; // Store the true sequence position
+
+        // Create the drop-down selector options
+        let selectHtml = `<select class="select-box" id="select-${index}">
+                            <option value="">?</option>`;
+        for(let i=1; i<=7; i++) {
+            selectHtml += `<option value="${i}">${i}</option>`;
+        }
+        selectHtml += `</select>`;
+
+        card.innerHTML = `${selectHtml} <div class="event-text">${item.text}</div>`;
+        listContainer.appendChild(card);
+    });
+
+    // Verification Logic
+    function checkOrder() {
+        let allCorrect = true;
+        
+        scrambledList.forEach((item, index) => {
+            const card = document.getElementById(`card-${index}`);
+            const selectElement = document.getElementById(`select-${index}`);
+            const userChoice = parseInt(selectElement.value);
+            const correctChoice = parseInt(card.dataset.correctId);
+
+            if (userChoice === correctChoice) {
+                card.classList.remove('wrong-card');
+                card.classList.add('correct-card');
+            } else {
+                card.classList.remove('correct-card');
+                card.classList.add('wrong-card');
+                allCorrect = false;
+                
+                // Clear the shake animation class after it plays once
+                setTimeout(() => card.classList.remove('wrong-card'), 500);
+            }
+        });
+
+        if (allCorrect) {
+            playSound('success');
+            setTimeout(() => playSound('fanfare'), 350);
+            
+            // Unlock Reward Stall
+            const stall = document.getElementById('reward-stall');
+            stall.classList.add('unlocked');
+            document.getElementById('stall-status').innerHTML = "🎉 Cave Unlocked!<br>Click a treasure to claim it!";
+        } else {
+            playSound('error');
+        }
+    }
+
+    function claimReward(rewardName) {
+        const stall = document.getElementById('reward-stall');
+        if (!stall.classList.contains('unlocked')) return;
+        
+        playSound('success');
+        const banner = document.getElementById('claimed-msg');
+        banner.style.display = "block";
+        banner.innerText = `Excellent! You chose the ${rewardName}!`;
+    }
+</script>
+
+</body>
+</html>

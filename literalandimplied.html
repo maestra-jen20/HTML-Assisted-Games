@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Meaning Menu - Fixed Version</title>
+    <style>
+        :root { --red: #e74c3c; --yellow: #f1c40f; --dark: #2c3e50; --light: #ecf0f1; }
+        body { font-family: sans-serif; background: var(--dark); display: flex; justify-content: center; align-items: center; height: 100vh; margin: 0; }
+        #game-box { background: var(--light); width: 400px; padding: 20px; border-radius: 15px; border: 5px solid var(--red); text-align: center; }
+        .coupon { background: white; border: 3px dashed #777; padding: 20px; margin: 20px 0; font-size: 1.2rem; min-height: 50px; display: flex; align-items: center; justify-content: center; }
+        .btn { background: var(--red); color: white; border: none; padding: 15px 25px; margin: 10px; border-radius: 8px; cursor: pointer; font-weight: bold; font-size: 1rem; }
+        .btn:hover { opacity: 0.9; transform: translateY(-2px); }
+        .btn-blue { background: #3498db; }
+        #status { font-weight: bold; margin-top: 10px; }
+        .hidden { display: none; }
+        .food-icon { font-size: 80px; margin: 20px; }
+    </style>
+</head>
+<body>
+
+<div id="game-box">
+    <div id="ui-header">
+        <h1 style="margin:0; color:var(--red);">🍔 Meaning Menu</h1>
+        <p>Correctly identify the coupon to eat!</p>
+    </div>
+
+    <div id="question-section">
+        <p>Item <span id="count">1</span> of 5</p>
+        <div class="coupon" id="display-q">Loading...</div>
+        <button class="btn" onclick="check('literal')">Literal</button>
+        <button class="btn btn-blue" onclick="check('implied')">Implied</button>
+    </div>
+
+    <div id="reward-section" class="hidden">
+        <h2 style="color:green;">Order Confirmed!</h2>
+        <div class="food-icon" id="food-emoji">🍔</div>
+        <button class="btn" style="background:var(--yellow); color:black;" onclick="next()">Next Customer ➔</button>
+    </div>
+
+    <div id="end-section" class="hidden">
+        <h2>🎉 Full Bellies!</h2>
+        <p>You cleared all 5 coupons.</p>
+        <button class="btn" onclick="location.reload()">Restart Game</button>
+    </div>
+
+    <div id="status"></div>
+</div>
+
+<audio id="s-up" src="https://actions.google.com/sounds/v1/cartoon/clime_up.ogg"></audio>
+<audio id="s-down" src="https://actions.google.com/sounds/v1/cartoon/boing.ogg"></audio>
+
+<script>
+    const data = [
+        { q: "The soup is ice cold.", a: "implied", f: "🥣" },
+        { q: "The clock shows it is 3:00 PM.", a: "literal", f: "🥤" },
+        { q: "You're a lifesaver!", a: "implied", f: "🍔" },
+        { q: "Please close the door.", a: "literal", f: "🍟" },
+        { q: "I've told you a million times.", a: "implied", f: "🍦" }
+    ];
+
+    let index = 0;
+
+    function playSound(id) {
+        const sound = document.getElementById(id);
+        // "Try/Catch" prevents the game from stopping if the sound link is broken
+        if (sound) {
+            sound.play().catch(e => console.log("Sound blocked by browser until first click."));
+        }
+    }
+
+    function check(choice) {
+        const msg = document.getElementById('status');
+        if (choice === data[index].a) {
+            playSound('s-up');
+            msg.innerText = "";
+            document.getElementById('question-section').classList.add('hidden');
+            document.getElementById('reward-section').classList.remove('hidden');
+            document.getElementById('food-emoji').innerText = data[index].f;
+        } else {
+            playSound('s-down');
+            msg.innerText = "❌ That's not right. Check the coupon again!";
+            msg.style.color = "red";
+        }
+    }
+
+    function next() {
+        index++;
+        if (index < data.length) {
+            document.getElementById('display-q').innerText = data[index].q;
+            document.getElementById('count').innerText = index + 1;
+            document.getElementById('question-section').classList.remove('hidden');
+            document.getElementById('reward-section').classList.add('hidden');
+            document.getElementById('status').innerText = "";
+        } else {
+            document.getElementById('reward-section').classList.add('hidden');
+            document.getElementById('end-section').classList.remove('hidden');
+        }
+    }
+
+    // Start
+    document.getElementById('display-q').innerText = data[0].q;
+</script>
+
+</body>
+</html>

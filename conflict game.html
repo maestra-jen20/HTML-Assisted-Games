@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Things Fall Apart - Conflict Sorting Game</title>
+    <style>
+        :root {
+            --bg-color: #f4f1ea;
+            --card-bg: #ffffff;
+            --text-color: #2c2520;
+            --primary: #8c2d19;
+            --primary-hover: #b33922;
+            --border-color: #d1c7bd;
+            --vs-self: #4a6fa5;
+            --vs-man: #d96b27;
+            --vs-society: #52b788;
+            --vs-nature: #7209b7;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            line-height: 1.6;
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .container {
+            max-width: 1000px;
+            width: 100%;
+            background: var(--card-bg);
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+            border-top: 8px solid var(--primary);
+        }
+
+        h1 {
+            text-align: center;
+            color: var(--primary);
+            margin-top: 0;
+            font-size: 2.2rem;
+        }
+
+        .instructions {
+            background-color: #faf8f5;
+            border-left: 4px solid var(--primary);
+            padding: 15px;
+            margin-bottom: 25px;
+            border-radius: 0 8px 8px 0;
+            font-size: 0.95rem;
+        }
+
+        .game-status {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            font-weight: bold;
+            font-size: 1.1rem;
+        }
+
+        #score-board {
+            color: var(--primary);
+        }
+
+        /* Card Zone */
+        .card-zone {
+            background: #fdfcf7;
+            border: 2px dashed var(--border-color);
+            border-radius: 8px;
+            min-height: 130px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            margin-bottom: 30px;
+        }
+
+        .conflict-card {
+            background: var(--card-bg);
+            border: 2px solid var(--border-color);
+            border-radius: 8px;
+            padding: 20px;
+            max-width: 600px;
+            cursor: pointer;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+            transition: transform 0.2s, box-shadow 0.2s;
+            text-align: center;
+            font-size: 1.1rem;
+            font-weight: 500;
+        }
+
+        .conflict-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 12px rgba(0,0,0,0.1);
+        }
+
+        /* Targets Grid */
+        .targets-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 20px;
+        }
+
+        @media (max-width: 768px) {
+            .targets-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .target-box {
+            border-radius: 8px;
+            padding: 20px;
+            text-align: center;
+            min-height: 100px;
+            cursor: pointer;
+            transition: background-color 0.2s, transform 0.2s;
+            color: white;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .target-box h3 {
+            margin: 0 0 5px 0;
+            font-size: 1.3rem;
+        }
+
+        .target-box p {
+            margin: 0;
+            font-size: 0.85rem;
+            opacity: 0.9;
+        }
+
+        .target-box:hover {
+            transform: scale(1.02);
+        }
+
+        #box-self { background-color: var(--vs-self); }
+        #box-man { background-color: var(--vs-man); }
+        #box-society { background-color: var(--vs-society); }
+        #box-nature { background-color: var(--vs-nature); }
+
+        /* Feedback styling */
+        .feedback {
+            text-align: center;
+            font-size: 1.2rem;
+            font-weight: bold;
+            margin-top: 15px;
+            height: 30px;
+        }
+        .correct { color: #2e7d32; }
+        .incorrect { color: #c62828; }
+
+        /* End Game Screen */
+        .modal {
+            display: none;
+            text-align: center;
+            padding: 40px;
+        }
+
+        .btn {
+            background-color: var(--primary);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            font-size: 1rem;
+            border-radius: 6px;
+            cursor: pointer;
+            margin-top: 20px;
+            font-weight: bold;
+            transition: background-color 0.2s;
+        }
+
+        .btn:hover {
+            background-color: var(--primary-hover);
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div id="game-container">
+        <h1>Things Fall Apart: Conflict Sorting Game</h1>
+        
+        <div class="instructions">
+            <strong>How to Play:</strong> Read the scenario from Chinua Achebe's masterpiece displayed in the box below. Click on the correct conflict type box underneath to sort it! Try to get a perfect score.
+        </div>
+
+        <div class="game-status">
+            <span id="progress">Scenario: 1 / 8</span>
+            <span id="score-board">Score: 0</span>
+        </div>
+
+        <div class="card-zone">
+            <div id="current-card" class="conflict-card">Loading scenario...</div>
+        </div>
+
+        <div class="targets-grid">
+            <div id="box-self" class="target-box" onclick="checkAnswer('Man vs. Self')">
+                <h3>Man vs. Self</h3>
+                <p>Internal psychological struggle within a character.</p>
+            </div>
+            <div id="box-man" class="target-box" onclick="checkAnswer('Man vs. Man')">
+                <h3>Man vs. Man</h3>
+                <p>External conflict between two characters.</p>
+            </div>
+            <div id="box-society" class="target-box" onclick="checkAnswer('Man vs. Society')">
+                <h3>Man vs. Society</h3>
+                <p>Conflict between a character and laws, culture, or institutions.</p>
+            </div>
+            <div id="box-nature" class="target-box" onclick="checkAnswer('Man vs. Nature')">
+                <h3>Man vs. Nature</h3>
+                <p>Conflict against climate, famine, disease, or environment.</p>
+            </div>
+        </div>
+
+        <div id="feedback" class="feedback"></div>
+    </div>
+
+    <div id="end-screen" class="modal">
+        <h1>Umuofia Has Spoken!</h1>
+        <p style="font-size: 1.3rem;">Game Over</p>
+        <p id="final-score" style="font-size: 1.5rem; font-weight: bold;"></p>
+        <p id="evaluation" style="font-size: 1.1rem; italic;"></p>
+        <button class="btn" onclick="resetGame()">Play Again</button>
+    </div>
+</div>
+
+<script>
+    const scenarios = [
+        {
+            text: "Okonkwo is secretly haunted by the fear of failure and weakness. He is deeply afraid of resembling his lazy, soft father, Unoka.",
+            correct: "Man vs. Self"
+        },
+        {
+            text: "The arrival of the white Christian missionaries and the British government completely disrupts and challenges the traditional Igbo laws, customs, and religious institutions.",
+            correct: "Man vs. Society"
+        },
+        {
+            text: "A devastating drought ruins Okonkwo's very first year of share-cropping, followed by a sudden, intense downpour that washes away his yam seeds.",
+            correct: "Man vs. Nature"
+        },
+        {
+            text: "Okonkwo and his friend Obierika argue intensely over whether it was right for Okonkwo to participate in the execution of Ikemefuna.",
+            correct: "Man vs. Man"
+        },
+        {
+            text: "Okonkwo feels a deep sense of guilt and internal torment after striking the fatal blow against Ikemefuna, unable to sleep or eat for days.",
+            correct: "Man vs. Self"
+        },
+        {
+            text: "Okonkwo violently disowns and beats his son Nwoye after finding out that Nwoye has abandoned Igbo traditions to join the Christian church.",
+            correct: "Man vs. Man"
+        },
+        {
+            text: "The village of Umuofia suffers a widespread epidemic of swelling in the stomach and limbs, an illness considered an abomination to the Earth goddess.",
+            correct: "Man vs. Nature"
+        },
+        {
+            text: "Okonkwo decapitates a court messenger in a desperate bid to spark an uprising, but realizes his clan will not back him up against the British administration.",
+            correct: "Man vs. Society"
+        }
+    ];
+
+    let currentQuestionIndex = 0;
+    let score = 0;
+    let pool = [];
+
+    function shuffleArray(array) {
+        for (let i = array.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [array[i], array[j]] = [array[j], array[i]];
+        }
+        return array;
+    }
+
+    function initGame() {
+        pool = shuffleArray([...scenarios]);
+        currentQuestionIndex = 0;
+        score = 0;
+        document.getElementById('game-container').style.display = 'block';
+        document.getElementById('end-screen').style.display = 'none';
+        updateUI();
+    }
+
+    function updateUI() {
+        if (currentQuestionIndex < pool.length) {
+            document.getElementById('progress').innerText = `Scenario: ${currentQuestionIndex + 1} / ${pool.length}`;
+            document.getElementById('score-board').innerText = `Score: ${score}`;
+            document.getElementById('current-card').innerText = pool[currentQuestionIndex].text;
+            document.getElementById('feedback').innerText = "";
+            document.getElementById('feedback').className = "feedback";
+        } else {
+            endGame();
+        }
+    }
+
+    function checkAnswer(selectedType) {
+        const feedbackDiv = document.getElementById('feedback');
+        const correctAnswer = pool[currentQuestionIndex].correct;
+
+        if (selectedType === correctAnswer) {
+            score++;
+            feedbackDiv.innerText = "Correct! Well analyzed.";
+            feedbackDiv.className = "feedback correct";
+        } else {
+            feedbackDiv.innerText = `Incorrect. This is an example of ${correctAnswer}.`;
+            feedbackDiv.className = "feedback incorrect";
+        }
+
+        // Disable clicks briefly to allow student to read feedback
+        currentQuestionIndex++;
+        setTimeout(updateUI, 1800);
+    }
+
+    function endGame() {
+        document.getElementById('game-container').style.display = 'none';
+        document.getElementById('end-screen').style.display = 'block';
+        document.getElementById('final-score').innerText = `${score} / ${pool.length}`;
+        
+        let evalText = "";
+        if (score === pool.length) {
+            evalText = "Superb! You understand the complex forces tearing Umuofia apart.";
+        } else if (score >= pool.length * 0.7) {
+            evalText = "Great job! You have a solid grasp of the internal and external conflicts in the novel.";
+        } else {
+            evalText = "A good attempt. Consider reviewing the differences between how Okonkwo struggles internally vs. how the clan struggles against colonial rule.";
+        }
+        document.getElementById('evaluation').innerText = evalText;
+    }
+
+    function resetGame() {
+        initGame();
+    }
+
+    // Start on load
+    window.onload = initGame;
+</script>
+
+</body>
+</html>

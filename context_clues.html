@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Vocabulary Detective</title>
+    <style>
+        :root {
+            --bg-color: #0f0f0f;
+            --card-bg: #1c1c1c;
+            --text-color: #dcdcdc;
+            --accent: #d35400;
+            --success: #27ae60;
+            --error: #c0392b;
+        }
+
+        body {
+            font-family: 'Courier New', Courier, monospace;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            display: flex;
+            justify-content: center;
+            padding: 20px;
+            margin: 0;
+        }
+
+        .game-container {
+            max-width: 650px;
+            width: 100%;
+            background: var(--card-bg);
+            padding: 25px;
+            border-radius: 2px;
+            box-shadow: 0 0 40px rgba(0,0,0,0.9);
+            border: 1px solid #333;
+            position: relative;
+        }
+
+        .detective-img {
+            width: 100%;
+            height: 200px;
+            object-fit: cover;
+            filter: grayscale(100%) contrast(120%);
+            border-bottom: 2px solid var(--accent);
+            margin-bottom: 20px;
+            background-color: #000;
+        }
+
+        .header { text-align: center; margin-bottom: 20px; }
+        .header h1 { font-size: 1.5rem; letter-spacing: 3px; color: var(--accent); margin: 0; }
+
+        .scenario-box {
+            font-size: 1.1rem;
+            background: #111;
+            padding: 20px;
+            border: 1px solid #444;
+            margin-bottom: 20px;
+            line-height: 1.6;
+            box-shadow: inset 0 0 10px #000;
+        }
+
+        .options-container { display: flex; flex-direction: column; gap: 10px; }
+
+        button {
+            background: #252525;
+            color: #bbb;
+            border: 1px solid #444;
+            padding: 15px;
+            text-align: left;
+            cursor: pointer;
+            font-size: 1rem;
+            transition: 0.2s;
+        }
+
+        button:hover { background: #333; border-color: var(--accent); color: #fff; }
+
+        .status-bar {
+            margin-top: 25px;
+            padding: 15px;
+            background: #000;
+            display: flex;
+            justify-content: space-between;
+            border: 1px solid #333;
+            font-size: 0.9rem;
+        }
+
+        .feedback {
+            margin-top: 15px;
+            padding: 15px;
+            display: none;
+            border-radius: 3px;
+            font-weight: bold;
+        }
+
+        /* Teacher Admin */
+        .admin-panel { display: none; margin-top: 20px; background: #222; padding: 20px; }
+        textarea { width: 100%; height: 250px; background: #000; color: #0f0; font-family: monospace; }
+
+        .nav-tabs { margin-bottom: 10px; }
+        .tab-btn { background: none; border: 1px solid #444; color: #777; padding: 5px 15px; margin-right: 5px; cursor: pointer; }
+        .active-tab { color: var(--accent); border-color: var(--accent); }
+        
+        .music-control {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            font-size: 12px;
+            color: #555;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+
+<div class="game-container">
+    <div class="music-control" onclick="toggleMusic()">[ 🔊 Toggle Noir Mood ]</div>
+    
+    <div class="nav-tabs">
+        <span class="tab-btn active-tab" onclick="showTab('game')">INVESTIGATION</span>
+        <span class="tab-btn" onclick="showTab('admin')">EDIT CASE FILES</span>
+    </div>
+
+    <div id="game-view">
+        <img src="https://images.unsplash.com/photo-1485846234645-a62644f84728?auto=format&fit=crop&q=80&w=800" alt="Detective Silhouette" class="detective-img">
+        
+        <div class="header">
+            <h1 id="case-title">THE VOCABULARY DETECTIVE</h1>
+        </div>
+
+        <div id="scenario" class="scenario-box"></div>
+
+        <div class="options-container" id="options"></div>
+
+        <div id="feedback" class="feedback"></div>
+
+        <div class="status-bar">
+            <span>FILES CLEARED: <span id="score" style="color:var(--accent)">0</span>/5</span>
+            <span>RANK: <span id="rank" style="color:var(--accent)">ROOKIE</span></span>
+        </div>
+    </div>
+
+    <div id="admin-view" class="admin-panel">
+        <h3>Teacher Configuration</h3>
+        <textarea id="case-json"></textarea>
+        <br><br>
+        <button onclick="saveCases()" style="background: var(--success); color: white;">UPDATE DATABASE</button>
+    </div>
+</div>
+
+<script>
+    let cases = [
+        {
+            title: "Case 1: The Mysterious Stranger",
+            word: "elated",
+            scenario: "The witness was <strong>elated</strong> after finding her lost jewelry; she wasn't just happy, she was absolutely over the moon.",
+            options: ["Extremely happy", "Very confused", "Highly suspicious"],
+            correctIndex: 0,
+            clueType: "synonym ('over the moon')"
+        },
+        {
+            title: "Case 2: The Dark Alley",
+            word: "trepidation",
+            scenario: "The rookie felt a sense of <strong>trepidation</strong> as he entered the dark warehouse, unlike his partner who showed total fearlessness.",
+            options: ["Boredom", "A feeling of fear or dread", "Hunger"],
+            correctIndex: 1,
+            clueType: "antonym ('fearlessness')"
+        },
+        {
+            title: "Case 3: The Heist Scene",
+            word: "abundant",
+            scenario: "Evidence was <strong>abundant</strong>; there were fingerprints on the glass, muddy footprints on the rug, and a dropped glove by the door.",
+            options: ["Hidden from sight", "Very old", "Existing in large quantities"],
+            correctIndex: 2,
+            clueType: "example (listing multiple items)"
+        },
+        {
+            title: "Case 4: The Suspect's Alibi",
+            word: "conspicuous",
+            scenario: "The thief tried to blend in, but his bright neon jacket made him very <strong>conspicuous</strong> in the crowd of people wearing black.",
+            options: ["Easy to see or notice", "Extremely fast", "Very quiet"],
+            correctIndex: 0,
+            clueType: "antonym ('blend in')"
+        },
+        {
+            title: "Case 5: The Final Verdict",
+            word: "meticulous",
+            scenario: "The detective was <strong>meticulous</strong> with his files, meaning he showed great attention to detail and checked every fact twice.",
+            options: ["Lazy and careless", "Showing great care and precision", "Angry and rushed"],
+            correctIndex: 1,
+            clueType: "definition ('attention to detail')"
+        }
+    ];
+
+    let currentCaseIndex = 0;
+    let score = 0;
+    let audioCtx = null;
+    let bgOsc = null;
+
+    // NOIR MUSIC GENERATOR
+    function toggleMusic() {
+        if (!audioCtx) {
+            audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            
+            // Create a low rhythmic drone
+            const lfo = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            bgOsc = audioCtx.createOscillator();
+
+            bgOsc.type = 'sawtooth';
+            bgOsc.frequency.setValueAtTime(55, audioCtx.currentTime); // Low A
+            
+            const filter = audioCtx.createBiquadFilter();
+            filter.type = 'lowpass';
+            filter.frequency.setValueAtTime(200, audioCtx.currentTime);
+
+            lfo.type = 'sine';
+            lfo.frequency.setValueAtTime(0.5, audioCtx.currentTime); // 0.5Hz pulse
+            
+            const lfoGain = audioCtx.createGain();
+            lfoGain.gain.setValueAtTime(0.05, audioCtx.currentTime);
+            
+            lfo.connect(lfoGain);
+            lfoGain.connect(gain.gain);
+            
+            bgOsc.connect(filter);
+            filter.connect(gain);
+            gain.connect(audioCtx.destination);
+            
+            gain.gain.setValueAtTime(0.05, audioCtx.currentTime);
+            
+            bgOsc.start();
+            lfo.start();
+        } else {
+            audioCtx.state === 'running' ? audioCtx.suspend() : audioCtx.resume();
+        }
+    }
+
+    function playCorrectSound() {
+        if (!audioCtx) return;
+        const osc = audioCtx.createOscillator();
+        const g = audioCtx.createGain();
+        osc.connect(g);
+        g.connect(audioCtx.destination);
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(440, audioCtx.currentTime);
+        osc.frequency.exponentialRampToValueAtTime(880, audioCtx.currentTime + 0.1);
+        g.gain.setValueAtTime(0.1, audioCtx.currentTime);
+        g.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.3);
+        osc.start();
+        osc.stop(audioCtx.currentTime + 0.3);
+    }
+
+    function loadCase() {
+        if (currentCaseIndex >= cases.length) {
+            document.getElementById('game-view').innerHTML = `<h2 style="color:var(--accent)">COLD CASE CLOSED</h2><p>You solved ${score}/5 mysteries. Final Rank: ${document.getElementById('rank').innerText}</p><button onclick="location.reload()">RE-INVESTIGATE</button>`;
+            return;
+        }
+
+        const c = cases[currentCaseIndex];
+        document.getElementById('scenario').innerHTML = c.scenario;
+        const optionsDiv = document.getElementById('options');
+        optionsDiv.innerHTML = '';
+        
+        c.options.forEach((opt, i) => {
+            const btn = document.createElement('button');
+            btn.innerText = `${String.fromCharCode(65 + i)}. ${opt}`;
+            btn.onclick = () => checkAnswer(i);
+            optionsDiv.appendChild(btn);
+        });
+        document.getElementById('feedback').style.display = 'none';
+    }
+
+    function checkAnswer(i) {
+        const c = cases[currentCaseIndex];
+        const feedback = document.getElementById('feedback');
+        feedback.style.display = 'block';
+
+        if (i === c.correctIndex) {
+            playCorrectSound();
+            score++;
+            document.getElementById('score').innerText = score;
+            updateRank();
+            feedback.style.background = "rgba(39, 174, 96, 0.2)";
+            feedback.style.color = "#2ecc71";
+            feedback.innerHTML = `EVIDENCE SECURED: Correct! You used the <u>${c.clueType}</u> clue. Next case opening...`;
+            setTimeout(() => { currentCaseIndex++; loadCase(); }, 3000);
+        } else {
+            feedback.style.background = "rgba(192, 57, 43, 0.2)";
+            feedback.style.color = "#e74c3c";
+            feedback.innerHTML = `LEAD LOST: "${c.word}" actually means ${c.options[c.correctIndex]}. Try another angle!`;
+        }
+    }
+
+    function updateRank() {
+        const r = document.getElementById('rank');
+        if (score === 5) r.innerText = "MASTER SLEUTH";
+        else if (score >= 3) r.innerText = "SENIOR DETECTIVE";
+        else r.innerText = "ROOKIE";
+    }
+
+    function showTab(tab) {
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active-tab'));
+        if (tab === 'game') {
+            document.getElementById('game-view').style.display = 'block';
+            document.getElementById('admin-view').style.display = 'none';
+            document.querySelectorAll('.tab-btn')[0].classList.add('active-tab');
+        } else {
+            document.getElementById('game-view').style.display = 'none';
+            document.getElementById('admin-view').style.display = 'block';
+            document.querySelectorAll('.tab-btn')[1].classList.add('active-tab');
+            document.getElementById('case-json').value = JSON.stringify(cases, null, 4);
+        }
+    }
+
+    function saveCases() {
+        try {
+            cases = JSON.parse(document.getElementById('case-json').value);
+            currentCaseIndex = 0; score = 0;
+            document.getElementById('score').innerText = "0";
+            loadCase(); showTab('game');
+        } catch (e) { alert("JSON Format Error!"); }
+    }
+
+    loadCase();
+</script>
+</body>
+</html>

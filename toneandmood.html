@@ -1,0 +1,481 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Emotion Scanner: Tone vs. Mood Detective</title>
+    <style>
+        :root {
+            --bg-color: #0f172a;
+            --card-bg: #1e293b;
+            --primary: #38bdf8;
+            --secondary: #a855f7;
+            --success: #22c55e;
+            --error: #ef4444;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            padding: 15px;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 650px;
+            background: var(--card-bg);
+            border-radius: 16px;
+            padding: 24px;
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.3), 0 8px 10px -6px rgba(0, 0, 0, 0.3);
+            border: 2px solid #334155;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 20px;
+            border-bottom: 2px dashed #334155;
+            padding-bottom: 15px;
+        }
+
+        h1 {
+            color: var(--primary);
+            font-size: 1.8rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 5px;
+        }
+
+        .subtitle {
+            color: var(--text-muted);
+            font-size: 0.9rem;
+            font-style: italic;
+        }
+
+        .stats-bar {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 20px;
+            font-weight: bold;
+            background: #0f172a;
+            padding: 10px 15px;
+            border-radius: 8px;
+            border: 1px solid #334155;
+        }
+
+        .progress { color: var(--secondary); }
+        .score { color: var(--success); }
+
+        .excerpt-box {
+            background: #0f172a;
+            border-left: 5px solid var(--primary);
+            padding: 15px;
+            border-radius: 0 8px 8px 0;
+            margin-bottom: 25px;
+            font-size: 1.1rem;
+            line-height: 1.6;
+        }
+
+        .question-block {
+            margin-bottom: 20px;
+        }
+
+        .question-label {
+            font-size: 1.1rem;
+            font-weight: 600;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .tone-label { color: var(--primary); }
+        .mood-label { color: var(--secondary); }
+
+        .options-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+
+        @media (max-width: 480px) {
+            .options-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .btn-opt {
+            background: #334155;
+            color: var(--text-main);
+            border: 2px solid transparent;
+            padding: 12px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: 500;
+            transition: all 0.2s ease;
+            text-align: left;
+        }
+
+        .btn-opt:hover:not(:disabled) {
+            background: #475569;
+        }
+
+        .btn-opt.selected {
+            background: #1e293b;
+            border-color: var(--primary);
+            box-shadow: 0 0 8px rgba(56, 189, 248, 0.4);
+        }
+
+        .mood-block .btn-opt.selected {
+            border-color: var(--secondary);
+            box-shadow: 0 0 8px rgba(168, 85, 247, 0.4);
+        }
+
+        .btn-action {
+            width: 100%;
+            background: var(--success);
+            color: white;
+            border: none;
+            padding: 15px;
+            font-size: 1.2rem;
+            font-weight: bold;
+            border-radius: 8px;
+            cursor: pointer;
+            margin-top: 15px;
+            transition: background 0.2s;
+            text-transform: uppercase;
+        }
+
+        .btn-action:hover:not(:disabled) {
+            background: #16a34a;
+        }
+
+        .btn-action:disabled {
+            background: #475569;
+            cursor: not-allowed;
+            opacity: 0.6;
+        }
+
+        .feedback-box {
+            background: #1e293b;
+            border: 2px solid #475569;
+            border-radius: 10px;
+            padding: 15px;
+            margin-top: 20px;
+            display: none;
+        }
+
+        .feedback-rule {
+            background: #0f172a;
+            padding: 8px;
+            border-radius: 6px;
+            font-size: 0.9rem;
+            margin-bottom: 10px;
+            border: 1px solid #334155;
+            text-align: center;
+        }
+
+        .feedback-text {
+            font-size: 0.95rem;
+            line-height: 1.5;
+        }
+
+        .correct { background: #16a34a !important; color: white !important; }
+        .wrong { background: #dc2626 !important; color: white !important; }
+
+        .screen-start, .screen-end {
+            text-align: center;
+            padding: 20px 0;
+        }
+
+        .screen-start p, .screen-end p {
+            margin-bottom: 20px;
+            font-size: 1.1rem;
+            color: var(--text-muted);
+            line-height: 1.5;
+        }
+
+        .hide { display: none !important; }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <!-- START SCREEN -->
+        <div id="start-screen" class="screen-start">
+            <h1>🕵️‍♂️ Emotion Scanner</h1>
+            <p class="subtitle" style="margin-bottom: 20px;">Tone vs. Mood Literary Detective Game</p>
+            <p>Welcome, Detective! Your mission is to scan 8 literary scenes from local schools and neighborhoods. For every text, you must identify the author's hidden attitude and the feeling left in the air.</p>
+            <div class="feedback-rule" style="max-width: 400px; margin: 0 auto 25px auto;">
+                <strong>💡 Remember your training:</strong><br>
+                🎯 <strong>TONE:</strong> The author's attitude.<br>
+                🎭 <strong>MOOD:</strong> The atmosphere / reader's feeling.
+            </div>
+            <button class="btn-action" onclick="startGame()">Start Investigation</button>
+        </div>
+
+        <!-- GAMEPLAY SCREEN -->
+        <div id="game-screen" class="hide">
+            <header>
+                <h1>🔍 Scanning Case File</h1>
+                <p class="subtitle">Look closely for emotional clues and vocabulary choices.</p>
+            </header>
+
+            <div class="stats-bar">
+                <span class="progress">Case: <span id="current-case">1</span>/8</span>
+                <span class="score">Score: <span id="current-score">0</span>/16</span>
+            </div>
+
+            <div class="excerpt-box" id="excerpt-display">
+                <!-- Excerpt text loads here -->
+            </div>
+
+            <!-- TONE SECTION -->
+            <div class="question-block tone-block">
+                <div class="question-label tone-label">🎯 1. What is the TONE? (Author's Attitude)</div>
+                <div class="options-grid" id="tone-options"></div>
+            </div>
+
+            <!-- MOOD SECTION -->
+            <div class="question-block mood-block">
+                <div class="question-label mood-label">🎭 2. What is the MOOD? (Atmosphere / Reader's Feeling)</div>
+                <div class="options-grid" id="mood-options"></div>
+            </div>
+
+            <button id="submit-btn" class="btn-action" disabled onclick="submitAnswers()">Scan Evidence</button>
+            <button id="next-btn" class="btn-action hide" onclick="nextQuestion()">Next Case File ➡️</button>
+
+            <!-- FEEDBACK WINDOW -->
+            <div id="feedback-box" class="feedback-box">
+                <div class="feedback-rule">
+                    🧠 <strong>Scanner Rule:</strong> Tone = Author's Attitude | Mood = Reader's Feeling
+                </div>
+                <div class="feedback-text" id="feedback-content"></div>
+            </div>
+        </div>
+
+        <!-- END SCREEN -->
+        <div id="end-screen" class="screen-end hide">
+            <h1>Case Closed! 🏆</h1>
+            <p class="subtitle" style="margin-bottom: 20px;">Final Assessment Results</p>
+            <h2 style="font-size: 2.5rem; color: var(--primary); margin-bottom: 15px;"><span id="final-score">0</span> / 16</h2>
+            <p id="evaluation-text"></p>
+            <button class="btn-action" onclick="resetGame()">Play Again / New Scan</button>
+        </div>
+    </div>
+
+    <script>
+        const database = [
+            {
+                excerpt: "The classroom clock ticked like a countdown timer to doom. Six minutes left in the Quarter Exam, and Samantha's mind was an absolute blank slate. She stared down at her test paper, watching her sweat drop directly onto the completely unshaded Scantron bubbles.",
+                toneOptions: ["Anxious", "Humorous", "Indifferent", "Celebratory"],
+                toneCorrect: "Anxious",
+                moodOptions: ["Tense", "Relaxed", "Cheerless", "Excited"],
+                moodCorrect: "Tense",
+                explanation: "The author uses high-stakes words ('countdown to doom', 'blank slate') creating an <strong>Anxious</strong> tone. This builds an incredibly <strong>Tense</strong> atmosphere for us as we read."
+            },
+            {
+                excerpt: "Oh, pure brilliance. Someone left an half-eaten stick of kwek-kwek inside the desk drawer again. I am absolutely thrilled that our row gets to spend the entire afternoon smelling decaying batter and sour vinegar.",
+                toneOptions: ["Sarcastic", "Appreciative", "Melancholy", "Objective"],
+                toneCorrect: "Sarcastic",
+                moodOptions: ["Amused", "Irritated", "Inspired", "Frightened"],
+                moodCorrect: "Irritated",
+                explanation: "The words 'pure brilliance' and 'absolutely thrilled' are the polar opposites of what the speaker means, signaling a <strong>Sarcastic</strong> tone. Finding garbage in your desk makes the reader feel deeply <strong>Irritated</strong>."
+            },
+            {
+                excerpt: "The morning sun filtered gently through the ancient acacia trees outside the school library, casting warm, golden speckles across the wooden tables. Kuya Jojo, the security guard, smiled warmly and gave a polite nod to every sleepy student walking past the gate.",
+                toneOptions: ["Critical", "Peaceful", "Sorrowful", "Aggressive"],
+                toneCorrect: "Peaceful",
+                moodOptions: ["Anxious", "Serene", "Gloomy", "Chaotic"],
+                moodCorrect: "Serene",
+                explanation: "The author speaks with a gentle, <strong>Peaceful</strong> tone ('filtered gently', 'warmly'). This instills a peaceful, <strong>Serene</strong> mood in the reader."
+            },
+            {
+                excerpt: "Year after year, the student council campaign promises remain exactly the same: 'Better school wifi and fully operational restroom soap dispensers!' Yet here we stand in mid-October, staring at the exact same empty plastic bottles and disconnected routers. Do they think we don't notice?",
+                toneOptions: ["Cynical", "Joyful", "Nostalgic", "Fearful"],
+                toneCorrect: "Cynical",
+                moodOptions: ["Frustrated", "Hopeful", "Sympathetic", "Terrified"],
+                moodCorrect: "Frustrated",
+                explanation: "The author displays a <strong>Cynical</strong> tone (distrustful of human sincerity/promises). Seeing broken promises leaves the reading audience feeling highly <strong>Frustrated</strong>."
+            },
+            {
+                excerpt: "The Intramurals championship point belonged to Grade 10-Rizal! When the volleyball cleared the net and hit the court line, the gymnasium detonated into absolute madness. Benches shook, confetti rained down from torn colored paper, and the entire section scrambled over the rails to embrace their team.",
+                toneOptions: ["Somber", "Enthusiastic", "Sarcastic", "Formal"],
+                toneCorrect: "Enthusiastic",
+                moodOptions: ["Bored", "Exhilarated", "Lonely", "Suspenseful"],
+                moodCorrect: "Exhilarated",
+                explanation: "The author's tone is highly <strong>Enthusiastic</strong>, choosing highly energetic verbs like 'detonated' and 'scrambled'. This transfers an <strong>Exhilarated</strong> (thrilled) mood to the reader."
+            },
+            {
+                excerpt: "Under the flickering, yellow streetlamp of the dark alley behind the campus, a solitary stray cat whimpered into the damp midnight air. The old school canteen stood hollow and abandoned across the road, its rusty gates groaning loudly with every small gust of wind.",
+                toneOptions: ["Eerie", "Humorous", "Optimistic", "Enthusiastic"],
+                toneCorrect: "Eerie",
+                moodOptions: ["Cheerful", "Comforted", "Apprehensive", "Indifferent"],
+                moodCorrect: "Apprehensive",
+                explanation: "The author deliberately crafted an <strong>Eerie</strong> tone using words like 'flickering', 'hollow', and 'groaning'. This leaves the reader feeling uneasy and <strong>Apprehensive</strong> (fearful of what's next)."
+            },
+            {
+                excerpt: "I still remember when we would spend our loose change on P1.00 ice candies right after the dismissal bell, laughing until our stomachs hurt without a single thought about college applications or adulthood. Those yellow-tinted afternoons felt like they would last an eternity.",
+                toneOptions: ["Nostalgic", "Bitter", "Scornful", "Apathetic"],
+                toneCorrect: "Nostalgic",
+                moodOptions: ["Sentimental", "Terrified", "Energetic", "Amused"],
+                moodCorrect: "Sentimental",
+                explanation: "The author looks back at the past fondly, capturing a <strong>Nostalgic</strong> tone. This makes the reader look back at childhood lovingly, creating a warm, <strong>Sentimental</strong> mood."
+            },
+            {
+                excerpt: "The Department of Education has formally declared that all secondary schools will implement the new curriculum layout starting Monday. All students are required to wear prescribed identifications visible upon entry, with no exceptions permitted under regional order number 42.",
+                toneOptions: ["Formal", "Casual", "Playful", "Sarcastic"],
+                toneCorrect: "Formal",
+                moodOptions: ["Cozy", "Detached", "Playful", "Terrified"],
+                moodCorrect: "Detached",
+                explanation: "The author's tone is strictly <strong>Formal</strong>, using administrative language ('formally declared', 'prescribed', 'no exceptions'). Because it lacks human emotion, it produces a cold, <strong>Detached</strong> mood."
+            }
+        ];
+
+        let currentIndex = 0;
+        let runningScore = 0;
+        let selectedTone = null;
+        let selectedMood = null;
+
+        function startGame() {
+            document.getElementById('start-screen').classList.add('hide');
+            document.getElementById('game-screen').classList.remove('hide');
+            loadCase();
+        }
+
+        function loadCase() {
+            // Reset states
+            selectedTone = null;
+            selectedMood = null;
+            document.getElementById('submit-btn').classList.remove('hide');
+            document.getElementById('submit-btn').disabled = true;
+            document.getElementById('next-btn').classList.add('hide');
+            document.getElementById('feedback-box').style.display = 'none';
+
+            // UI updates
+            document.getElementById('current-case').innerText = currentIndex + 1;
+            document.getElementById('current-score').innerText = runningScore;
+
+            let currentData = database[currentIndex];
+            document.getElementById('excerpt-display').innerText = `"${currentData.excerpt}"`;
+
+            // Build Tone Grid
+            let toneGrid = document.getElementById('tone-options');
+            toneGrid.innerHTML = '';
+            currentData.toneOptions.forEach(opt => {
+                let btn = document.createElement('button');
+                btn.className = 'btn-opt';
+                btn.innerText = opt;
+                btn.onclick = () => selectOption('tone', btn, opt);
+                toneGrid.appendChild(btn);
+            });
+
+            // Build Mood Grid
+            let moodGrid = document.getElementById('mood-options');
+            moodGrid.innerHTML = '';
+            currentData.moodOptions.forEach(opt => {
+                let btn = document.createElement('button');
+                btn.className = 'btn-opt';
+                btn.innerText = opt;
+                btn.onclick = () => selectOption('mood', btn, opt);
+                moodGrid.appendChild(btn);
+            });
+        }
+
+        function selectOption(type, button, value) {
+            let container = type === 'tone' ? '#tone-options' : '#mood-options';
+            document.querySelectorAll(`${container} .btn-opt`).forEach(b => b.classList.remove('selected'));
+            
+            button.classList.add('selected');
+
+            if (type === 'tone') selectedTone = value;
+            if (type === 'mood') selectedMood = value;
+
+            // Enable check button if both answered
+            if (selectedTone && selectedMood) {
+                document.getElementById('submit-btn').disabled = false;
+            }
+        }
+
+        function submitAnswers() {
+            let currentData = database[currentIndex];
+            document.getElementById('submit-btn').classList.add('hide');
+            document.getElementById('next-btn').classList.remove('hide');
+
+            // Disable all option buttons
+            document.querySelectorAll('.btn-opt').forEach(b => b.disabled = true);
+
+            let pointsEarnedThisRound = 0;
+
+            // Check Tone
+            document.querySelectorAll('#tone-options .btn-opt').forEach(b => {
+                if (b.innerText === currentData.toneCorrect) b.classList.add('correct');
+                else if (b.classList.contains('selected')) b.classList.add('wrong');
+            });
+            if (selectedTone === currentData.toneCorrect) pointsEarnedThisRound++;
+
+            // Check Mood
+            document.querySelectorAll('#mood-options .btn-opt').forEach(b => {
+                if (b.innerText === currentData.moodCorrect) b.classList.add('correct');
+                else if (b.classList.contains('selected')) b.classList.add('wrong');
+            });
+            if (selectedMood === currentData.moodCorrect) pointsEarnedThisRound++;
+
+            runningScore += pointsEarnedThisRound;
+            document.getElementById('current-score').innerText = runningScore;
+
+            // Show feedback window
+            let feedbackContent = document.getElementById('feedback-content');
+            let resultsHeader = pointsEarnedThisRound === 2 ? "🟢 <strong>Excellent Scan! +2 Points</strong><br>" : 
+                                pointsEarnedThisRound === 1 ? "🟡 <strong>Partial Scan Success! +1 Point</strong><br>" : 
+                                "🔴 <strong>Scanner Malfunction! 0 Points</strong><br>";
+
+            feedbackContent.innerHTML = `${resultsHeader}${currentData.explanation}`;
+            document.getElementById('feedback-box').style.display = 'block';
+        }
+
+        function nextQuestion() {
+            currentIndex++;
+            if (currentIndex < database.length) {
+                loadCase();
+            } else {
+                showEndScreen();
+            }
+        }
+
+        function showEndScreen() {
+            document.getElementById('game-screen').classList.add('hide');
+            document.getElementById('end-screen').classList.remove('hide');
+            document.getElementById('final-score').innerText = runningScore;
+
+            let evalText = "";
+            if (runningScore === 16) evalText = "Master Literary Detective! Your emotion sensors are completely flawless. Excellent work! 🕵️‍♂️🎉";
+            else if (runningScore >= 12) evalText = "Senior Investigator! You have an incredibly sharp eye for catching the author's hidden intent and environmental feelings. 🔍⭐";
+            else if (runningScore >= 8) evalText = "Junior Detective! You're on the right track, but keep practicing the difference between what the writer feels versus what you feel. 📋";
+            else evalText = "Trainee. Remember: Tone is how the author delivers the voice, while Mood is the vibe the scene leaves behind. Try scanning again!";
+
+            document.getElementById('evaluation-text').innerHTML = evalText;
+        }
+
+        function resetGame() {
+            currentIndex = 0;
+            runningScore = 0;
+            document.getElementById('end-screen').classList.add('hide');
+            document.getElementById('start-screen').classList.remove('hide');
+        }
+    </script>
+</body>
+</html>
